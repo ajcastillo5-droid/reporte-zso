@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte Fitosanitario ZSO – Cenipalma</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wa-green: #25D366;
+    --wa-dark: #128C7E;
+    --wa-light: #DCF8C6;
+    --wa-bg: #ECE5DD;
+    --wa-header: #075E54;
+    --wa-bubble: #FFFFFF;
+    --wa-text: #111B21;
+    --wa-meta: #667781;
+    --wa-input-bg: #F0F2F5;
+    --ceni-green: #2D6A4F;
+    --ceni-light: #B7E4C7;
+    --error: #E74C3C;
+    --shadow: 0 1px 3px rgba(0,0,0,.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: var(--wa-bg); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+
+  /* HEADER */
+  .wa-header { width: 100%; max-width: 480px; background: var(--wa-header); padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .wa-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--wa-green), var(--ceni-green)); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .wa-contact h2 { color: #fff; font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .wa-contact p  { color: var(--ceni-light); font-size: 11.5px; }
+  .wa-actions { margin-left: auto; display: flex; gap: 18px; }
+  .wa-actions span { color: rgba(255,255,255,.8); font-size: 20px; cursor: pointer; }
+
+  /* CHAT */
+  .chat-wrap { width: 100%; max-width: 480px; flex: 1; padding: 12px 10px 100px; display: flex; flex-direction: column; gap: 6px; }
+  .date-chip { align-self: center; background: rgba(255,255,255,.85); padding: 4px 14px; border-radius: 12px; font-size: 11.5px; color: var(--wa-meta); font-weight: 600; margin: 6px 0 8px; box-shadow: var(--shadow); }
+
+  /* BUBBLES */
+  .bubble { max-width: 88%; padding: 10px 14px 8px; border-radius: 8px; font-size: 14px; line-height: 1.5; color: var(--wa-text); position: relative; box-shadow: var(--shadow); animation: fadeUp .25s ease both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .bubble-bot { background: var(--wa-bubble); align-self: flex-start; border-top-left-radius: 2px; }
+  .bubble-bot::before { content:''; position:absolute; left:-7px; top:0; border:7px solid transparent; border-top-color:var(--wa-bubble); border-right-color:var(--wa-bubble); }
+  .bubble-user { background: var(--wa-light); align-self: flex-end; border-top-right-radius: 2px; }
+  .bubble-user::after { content:''; position:absolute; right:-7px; top:0; border:7px solid transparent; border-top-color:var(--wa-light); border-left-color:var(--wa-light); }
+  .bubble-time { display:block; font-size:10.5px; color:var(--wa-meta); text-align:right; margin-top:2px; }
+  .bubble strong { color: var(--wa-header); }
+
+  /* FORM CARD */
+  .form-card { background: var(--wa-bubble); border-radius:8px; border-top-left-radius:2px; box-shadow:var(--shadow); align-self:flex-start; width:calc(100% - 4px); max-width:420px; overflow:hidden; animation:fadeUp .3s ease both; }
+  .form-card-header { background:var(--wa-header); padding:10px 14px; display:flex; align-items:center; gap:8px; }
+  .form-card-header span { font-size:18px; }
+  .form-card-header h3 { color:#fff; font-size:13.5px; font-weight:700; }
+  .form-card-body { padding:14px; }
+
+  /* FIELDS */
+  .field-group { margin-bottom:12px; }
+  .field-group label { display:block; font-size:11.5px; font-weight:700; color:var(--wa-meta); text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px; }
+  .field-group label .req { color:var(--error); }
+  input[type="text"], input[type="number"], input[type="date"], input[type="tel"], select, textarea { width:100%; background:var(--wa-input-bg); border:1.5px solid transparent; border-radius:8px; padding:9px 12px; font-family:'Nunito',sans-serif; font-size:14px; color:var(--wa-text); transition:border-color .2s,background .2s; outline:none; }
+  input:focus, select:focus, textarea:focus { border-color:var(--wa-dark); background:#fff; }
+  input.error, select.error { border-color:var(--error); }
+  textarea { resize:vertical; min-height:70px; }
+  select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%23667781'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; }
+  .field-inline { display:flex; gap:8px; }
+  .field-inline .field-group { flex:1; }
+
+  /* CHECKBOXES */
+  .check-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:2px; }
+  .check-item { display:flex; align-items:center; gap:7px; background:var(--wa-input-bg); border-radius:8px; padding:7px 10px; cursor:pointer; transition:background .15s; font-size:13px; font-weight:600; color:var(--wa-text); border:1.5px solid transparent; user-select:none; }
+  .check-item:hover { background:#e0e0e0; }
+  .check-item input[type="checkbox"] { display:none; }
+  .check-item .cb-box { width:18px; height:18px; border-radius:4px; border:2px solid var(--wa-meta); flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .15s; }
+  .check-item input:checked ~ .cb-box { background:var(--wa-dark); border-color:var(--wa-dark); }
+  .check-item input:checked ~ .cb-box::after { content:'✓'; color:#fff; font-size:11px; font-weight:800; }
+  .check-item.selected { border-color:var(--wa-dark); background:#e8f5f0; }
+
+  /* SEVERITY */
+  .severity-scale { display:flex; gap:4px; }
+  .sev-btn { flex:1; padding:8px 4px; border:none; border-radius:6px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; opacity:.55; }
+  .sev-btn:hover { opacity:.8; }
+  .sev-btn.active { opacity:1; transform:scale(1.06); box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .sev-1{background:#A8D5A2;color:#1a5c14} .sev-2{background:#C8E6A0;color:#3a6b10} .sev-3{background:#F9E07F;color:#7a5a00} .sev-4{background:#F5A623;color:#6b3800} .sev-5{background:#E74C3C;color:#fff}
+
+  /* PHOTO */
+  .photo-upload { border:2px dashed #B5BEC6; border-radius:10px; padding:18px 12px; text-align:center; cursor:pointer; transition:border-color .2s,background .2s; }
+  .photo-upload:hover { border-color:var(--wa-dark); background:#f0f9f6; }
+  .photo-upload input { display:none; }
+  .photo-upload .pu-icon { font-size:28px; margin-bottom:4px; }
+  .photo-upload p { font-size:12.5px; color:var(--wa-meta); font-weight:600; }
+  .photo-preview { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .photo-thumb { width:60px; height:60px; object-fit:cover; border-radius:6px; box-shadow:var(--shadow); }
+
+  .divider { border:none; border-top:1.5px solid var(--wa-input-bg); margin:12px 0; }
+
+  /* SUBMIT */
+  .btn-send { width:100%; background:var(--wa-green); color:#fff; border:none; border-radius:8px; padding:13px; font-family:'Nunito',sans-serif; font-size:15px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .2s,transform .1s; margin-top:4px; }
+  .btn-send:hover { background:var(--wa-dark); }
+  .btn-send:active { transform:scale(.98); }
+  .btn-send:disabled { background:#90ccc0; cursor:not-allowed; }
+
+  /* SPINNER */
+  .spinner { width:18px; height:18px; border:3px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* SHEETS CONFIG BANNER */
+  .config-banner { background:#FFF8E1; border:1.5px solid #FFD54F; border-radius:8px; padding:10px 14px; font-size:12.5px; color:#5D4037; margin-bottom:12px; line-height:1.6; }
+  .config-banner strong { color:#E65100; }
+  .config-banner code { background:#FFF3E0; padding:1px 5px; border-radius:4px; font-family:'Source Code Pro',monospace; font-size:11px; word-break:break-all; }
+
+  /* INPUT BAR */
+  .wa-input-bar { position:fixed; bottom:0; width:100%; max-width:480px; background:var(--wa-bg); padding:8px 10px; display:flex; align-items:center; gap:8px; border-top:1px solid #d0ccc7; }
+  .wa-input-fake { flex:1; background:#fff; border-radius:24px; padding:10px 16px; font-size:14px; color:var(--wa-meta); box-shadow:var(--shadow); }
+  .wa-mic-btn { width:44px; height:44px; border-radius:50%; background:var(--wa-green); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 2px 6px rgba(37,211,102,.4); }
+
+  /* SUCCESS */
+  .success-overlay { display:none; position:fixed; inset:0; background:rgba(7,94,84,.92); z-index:100; align-items:center; justify-content:center; flex-direction:column; gap:16px; text-align:center; padding:24px; }
+  .success-overlay.show { display:flex; animation:fadeUp .3s ease; }
+  .success-icon { font-size:72px; }
+  .success-overlay h2 { color:#fff; font-size:22px; }
+  .success-overlay p  { color:var(--ceni-light); font-size:14px; max-width:280px; }
+  .btn-new { background:var(--wa-green); color:#fff; border:none; border-radius:24px; padding:12px 32px; font-family:'Nunito',sans-serif; font-size:15px; font-weight:700; cursor:pointer; margin-top:8px; }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:72px; left:50%; transform:translateX(-50%); background:var(--wa-header); color:#fff; padding:8px 20px; border-radius:20px; font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .3s; white-space:nowrap; z-index:20; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header class="wa-header">
+  <div class="wa-avatar">🌴</div>
+  <div class="wa-contact">
+    <h2>Vigilancia Fitosanitaria ZSO</h2>
+    <p>Cenipalma · Zona Suroccidental · Tumaco</p>
+  </div>
+  <div class="wa-actions"><span title="Más">⋮</span></div>
+</header>
+
+<!-- ══ CHAT ══ -->
+<div class="chat-wrap" id="chatWrap">
+
+  <div class="date-chip" id="dateChip">Hoy</div>
+
+  <div class="bubble bubble-bot" style="animation-delay:.05s">
+    🌴 <strong>¡Bienvenido al sistema de reporte fitosanitario ZSO!</strong><br>
+    Registra novedades de campo. Los datos se guardan automáticamente en Google Sheets.<br>
+    <span class="bubble-time" id="greetTime"></span>
+  </div>
+
+  <!-- ══ FORM CARD ══ -->
+  <div class="form-card" style="animation-delay:.15s">
+    <div class="form-card-header">
+      <span>📝</span>
+      <h3>Reporte Fitosanitario de Campo — ZSO</h3>
+    </div>
+    <div class="form-card-body">
+
+      <!-- BANNER DE CONFIGURACIÓN -->
+      <div class="config-banner" id="configBanner">
+        ⚙️ <strong>Paso de configuración única:</strong> pega aquí la URL de tu Google Apps Script:<br>
+        <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/XXXXX/exec"
+          style="margin-top:6px;font-size:12px;font-family:'Source Code Pro',monospace;background:#fff;border:1.5px solid #FFD54F;">
+        <button onclick="saveScriptUrl()" style="margin-top:6px;width:100%;background:var(--wa-header);color:#fff;border:none;border-radius:6px;padding:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">
+          💾 Guardar URL y continuar
+        </button>
+        <p style="margin-top:6px;font-size:11px;color:#888;">Ver instrucciones de instalación abajo ↓</p>
+      </div>
+
+      <form id="reportForm" novalidate>
+
+        <!-- ① IDENTIFICACIÓN -->
+        <p class="section-title" style="font-size:11px;font-weight:800;color:var(--wa-header);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">① Identificación</p>
+        <div class="field-inline">
+          <div class="field-group">
+            <label>Fecha de visita <span class="req">*</span></label>
+            <input type="date" id="fecha" required>
+          </div>
+          <div class="field-group">
+            <label>Hora</label>
+            <input type="text" id="hora" placeholder="HH:MM">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Núcleo palmero <span class="req">*</span></label>
+          <select id="nucleo" required>
+            <option value="">— Seleccionar —</option>
+            <option>OLIO SAS</option>
+            <option>Palmeiras Colombia S.A.S</option>
+            <option>Palmas y Extractora Santafe</option>
+            <option>Salamanca Oleaginosas SAS</option>
+            <option>Palmas de Tumaco SAS</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Nombre del productor / predio <span class="req">*</span></label>
+          <input type="text" id="productor" placeholder="Nombre completo del productor" required>
+        </div>
+        <div class="field-inline">
+          <div class="field-group">
+            <label>Cédula / ID</label>
+            <input type="text" id="cedula" placeholder="CC / NIT">
+          </div>
+          <div class="field-group">
+            <label>Teléfono</label>
+            <input type="tel" id="telefono" placeholder="3XX XXX XXXX">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Técnico extensionista <span class="req">*</span></label>
+          <input type="text" id="tecnico" placeholder="Nombre del técnico" required>
+        </div>
+
+        <hr class="divider">
+
+        <!-- ② LOTE -->
+        <p style="font-size:11px;font-weight:800;color:var(--wa-header);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">② Información del lote</p>
+        <div class="field-inline">
+          <div class="field-group">
+            <label>Código de lote</label>
+            <input type="text" id="lote" placeholder="Ej: LOT-001">
+          </div>
+          <div class="field-group">
+            <label>Área evaluada (ha) <span class="req">*</span></label>
+            <input type="number" id="area" placeholder="0.00" min="0" step="0.1" required>
+          </div>
+        </div>
+        <div class="field-inline">
+          <div class="field-group">
+            <label>Material vegetal</label>
+            <select id="material">
+              <option value="">— Seleccionar —</option>
+              <option>OxG Híbrido interespecífico</option>
+              <option>Tenera (E. guineensis)</option>
+              <option>Dura</option>
+              <option>Pisífera</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Edad lote (años)</label>
+            <input type="number" id="edad" placeholder="Ej: 5" min="0" max="50">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Coordenadas GPS (lat, lon)</label>
+          <input type="text" id="gps" placeholder="Ej: 1.8023, -78.7654">
+          <button type="button" onclick="getGPS()" style="margin-top:5px;background:var(--wa-input-bg);border:1.5px solid #ccc;border-radius:6px;padding:6px 12px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:var(--wa-text);">
+            📍 Usar mi ubicación actual
+          </button>
+        </div>
+
+        <hr class="divider">
+
+        <!-- ③ PROBLEMA -->
+        <p style="font-size:11px;font-weight:800;color:var(--wa-header);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">③ Problema fitosanitario detectado</p>
+        <div class="field-group">
+          <label>Tipo de problema <span class="req">*</span></label>
+          <select id="tipoProblema" required>
+            <option value="">— Seleccionar —</option>
+            <optgroup label="Enfermedades">
+              <option>Pudrición del Cogollo (PC)</option>
+              <option>Marchitez Letal</option>
+              <option>Marchitez Sorpresiva</option>
+              <option>Anillo Rojo</option>
+              <option>Ganoderma / Pudrición Basal</option>
+              <option>Otra enfermedad</option>
+            </optgroup>
+            <optgroup label="Plagas">
+              <option>Rhynchophorus palmarum (picudo)</option>
+              <option>Dinamis borassi</option>
+              <option>Strategus aloeus</option>
+              <option>Opsiphanes sp. (defoliador)</option>
+              <option>Leptopharsa gibbicarina</option>
+              <option>Otra plaga</option>
+            </optgroup>
+            <optgroup label="Nutricional / Abiótico">
+              <option>Deficiencia nutricional</option>
+              <option>Daño por viento / anegamiento</option>
+              <option>Otro abiótico</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Síntomas observados (selecciona todos los que apliquen)</label>
+          <div class="check-grid" id="sintomasGrid">
+            <label class="check-item"><input type="checkbox" name="sintoma" value="Necrosis foliar"><span class="cb-box"></span> Necrosis foliar</label>
+            <label class="check-item"><input type="checkbox" name="sintoma" value="Cogollo podrido"><span class="cb-box"></span> Cogollo podrido</label>
+            <label class="check-item"><input type="checkbox" name="sintoma" value="Marchitez"><span class="cb-box"></span> Marchitez</label>
+            <label class="check-item"><input type="checkbox" name="sintoma" value="Amarillamiento"><span class="cb-box"></span> Amarillamiento</label>
+            <label class="check-item"><input type="checkbox" name="sintoma" value="Daño en raíces"><span class="cb-box"></span> Daño en raíces</label>
+            <label class="check-item"><input type="checkbox" name="sintoma" value="Presencia de insecto"><span class="cb-box"></span> Presencia insecto</label>
+            <label class="check-item"><input type="checkbox" name="sintoma" value="Exudados / olores"><span class="cb-box"></span> Exudados / olores</label>
+            <label class="check-item"><input type="checkbox" name="sintoma" value="Defoliación"><span class="cb-box"></span> Defoliación</label>
+          </div>
+        </div>
+        <div class="field-inline">
+          <div class="field-group">
+            <label>Palmas evaluadas</label>
+            <input type="number" id="palmasEval" placeholder="N° palmas" min="0">
+          </div>
+          <div class="field-group">
+            <label>Palmas afectadas</label>
+            <input type="number" id="palmasAfect" placeholder="N° palmas" min="0">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Incidencia calculada (%)</label>
+          <input type="text" id="incidencia" placeholder="Automático" readonly style="background:#f5faf8;color:var(--ceni-green);font-weight:700;">
+        </div>
+        <div class="field-group">
+          <label>Severidad <span class="req">*</span></label>
+          <div class="severity-scale" id="severityScale">
+            <button type="button" class="sev-btn sev-1" data-val="1">1<br><span style="font-size:10px">Mínima</span></button>
+            <button type="button" class="sev-btn sev-2" data-val="2">2<br><span style="font-size:10px">Leve</span></button>
+            <button type="button" class="sev-btn sev-3" data-val="3">3<br><span style="font-size:10px">Moderada</span></button>
+            <button type="button" class="sev-btn sev-4" data-val="4">4<br><span style="font-size:10px">Severa</span></button>
+            <button type="button" class="sev-btn sev-5" data-val="5">5<br><span style="font-size:10px">Crítica</span></button>
+          </div>
+          <input type="hidden" id="severidad" required>
+        </div>
+
+        <hr class="divider">
+
+        <!-- ④ ACCIONES -->
+        <p style="font-size:11px;font-weight:800;color:var(--wa-header);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">④ Acciones realizadas / recomendadas</p>
+        <div class="field-group">
+          <label>Manejo realizado en campo</label>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" name="accion" value="Erradicación"><span class="cb-box"></span> Erradicación</label>
+            <label class="check-item"><input type="checkbox" name="accion" value="Poda sanitaria"><span class="cb-box"></span> Poda sanitaria</label>
+            <label class="check-item"><input type="checkbox" name="accion" value="Fungicida"><span class="cb-box"></span> Fungicida</label>
+            <label class="check-item"><input type="checkbox" name="accion" value="Insecticida"><span class="cb-box"></span> Insecticida</label>
+            <label class="check-item"><input type="checkbox" name="accion" value="Trampa"><span class="cb-box"></span> Trampa</label>
+            <label class="check-item"><input type="checkbox" name="accion" value="Muestreo"><span class="cb-box"></span> Muestreo</label>
+            <label class="check-item"><input type="checkbox" name="accion" value="Capacitación"><span class="cb-box"></span> Capacitación</label>
+            <label class="check-item"><input type="checkbox" name="accion" value="Laboratorio"><span class="cb-box"></span> Laboratorio</label>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Recomendaciones al productor</label>
+          <textarea id="recomendaciones" placeholder="Recomendaciones técnicas dadas al productor..."></textarea>
+        </div>
+        <div class="field-group">
+          <label>Seguimiento requerido</label>
+          <select id="seguimiento">
+            <option value="">— Seleccionar —</option>
+            <option>7 días</option><option>15 días</option><option>30 días</option><option>60 días</option><option>No requiere</option>
+          </select>
+        </div>
+
+        <hr class="divider">
+
+        <!-- ⑤ EVIDENCIAS -->
+        <p style="font-size:11px;font-weight:800;color:var(--wa-header);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">⑤ Evidencias fotográficas</p>
+        <div class="field-group">
+          <div class="photo-upload" onclick="document.getElementById('fileInput').click()">
+            <input type="file" id="fileInput" accept="image/*" multiple>
+            <div class="pu-icon">📷</div>
+            <p>Toca para adjuntar fotos</p>
+            <p style="font-size:11px;margin-top:2px;">JPG, PNG · Máx. 5 imágenes</p>
+          </div>
+          <div class="photo-preview" id="photoPreview"></div>
+        </div>
+        <div class="field-group">
+          <label>Observaciones adicionales</label>
+          <textarea id="observaciones" placeholder="Cualquier observación relevante..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <button type="submit" class="btn-send" id="btnSend">
+          ✅ &nbsp;Enviar reporte fitosanitario
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <div id="responseArea"></div>
+
+</div>
+
+<!-- INPUT BAR decorativa -->
+<div class="wa-input-bar">
+  <div class="wa-input-fake">Escribe un mensaje…</div>
+  <button class="wa-mic-btn">🎤</button>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">✅</div>
+  <h2>¡Reporte guardado!</h2>
+  <p>Datos registrados en Google Sheets · ZSO Cenipalma</p>
+  <p id="successSummary" style="font-size:12px;color:#90e0c0;margin-top:4px;"></p>
+  <button class="btn-new" onclick="resetForm()">📋 Nuevo reporte</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── SCRIPT URL (guardada en localStorage) ───────────────
+const STORAGE_KEY = 'zso_script_url';
+let SCRIPT_URL = localStorage.getItem(STORAGE_KEY) || '';
+
+function saveScriptUrl() {
+  const val = document.getElementById('scriptUrl').value.trim();
+  if (!val.startsWith('https://script.google.com')) {
+    showToast('⚠️ URL inválida — revisa que empiece con https://script.google.com'); return;
+  }
+  SCRIPT_URL = val;
+  localStorage.setItem(STORAGE_KEY, val);
+  document.getElementById('configBanner').style.display = 'none';
+  showToast('✅ URL guardada. ¡Listo para enviar reportes!', 3000);
+}
+
+// Si ya tenía URL guardada, ocultar banner
+if (SCRIPT_URL) document.getElementById('configBanner').style.display = 'none';
+else document.getElementById('scriptUrl').value = SCRIPT_URL;
+
+// ── TIEMPO ──────────────────────────────────────────────
+function getTime() { return new Date().toLocaleTimeString('es-CO', {hour:'2-digit',minute:'2-digit'}); }
+function getDateLabel() {
+  const d = new Date();
+  const days = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return `${days[d.getDay()]}, ${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
+}
+document.getElementById('greetTime').textContent = getTime();
+document.getElementById('dateChip').textContent = getDateLabel();
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('fecha').value = today;
+document.getElementById('hora').value = getTime();
+
+// ── GPS ─────────────────────────────────────────────────
+function getGPS() {
+  if (!navigator.geolocation) { showToast('GPS no disponible en este dispositivo'); return; }
+  showToast('📍 Obteniendo ubicación…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude.toFixed(6);
+    const lon = pos.coords.longitude.toFixed(6);
+    document.getElementById('gps').value = `${lat}, ${lon}`;
+    showToast(`📍 Ubicación: ${lat}, ${lon}`, 3000);
+  }, () => showToast('⚠️ No se pudo obtener GPS'));
+}
+
+// ── CHECKBOXES ──────────────────────────────────────────
+document.querySelectorAll('.check-item').forEach(item => {
+  item.querySelector('input[type="checkbox"]').addEventListener('change', function() {
+    item.classList.toggle('selected', this.checked);
+  });
+});
+
+// ── INCIDENCIA ──────────────────────────────────────────
+function calcIncidencia() {
+  const ev = parseFloat(document.getElementById('palmasEval').value) || 0;
+  const af = parseFloat(document.getElementById('palmasAfect').value) || 0;
+  document.getElementById('incidencia').value = ev > 0 ? `${((af/ev)*100).toFixed(1)} %` : '';
+}
+document.getElementById('palmasEval').addEventListener('input', calcIncidencia);
+document.getElementById('palmasAfect').addEventListener('input', calcIncidencia);
+
+// ── SEVERIDAD ───────────────────────────────────────────
+document.querySelectorAll('.sev-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('severidad').value = btn.dataset.val;
+  });
+});
+
+// ── FOTOS ───────────────────────────────────────────────
+document.getElementById('fileInput').addEventListener('change', function() {
+  const preview = document.getElementById('photoPreview');
+  preview.innerHTML = '';
+  Array.from(this.files).slice(0,5).forEach(file => {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    img.className = 'photo-thumb';
+    preview.appendChild(img);
+  });
+  showToast(`📷 ${Math.min(this.files.length,5)} foto(s) adjuntada(s)`);
+});
+
+// ── TOAST ───────────────────────────────────────────────
+function showToast(msg, d=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), d);
+}
+
+// ── VALIDACIÓN ──────────────────────────────────────────
+function validate() {
+  let ok = true;
+  const fields = [
+    {id:'fecha',msg:'Fecha requerida'},{id:'nucleo',msg:'Selecciona el núcleo'},
+    {id:'productor',msg:'Nombre del productor requerido'},{id:'tecnico',msg:'Técnico requerido'},
+    {id:'area',msg:'Área evaluada requerida'},{id:'tipoProblema',msg:'Tipo de problema requerido'},
+    {id:'severidad',msg:'Selecciona la severidad'},
+  ];
+  fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (!el.value.trim()) {
+      el.classList.add('error');
+      if (ok) { showToast('⚠️ '+f.msg, 3000); el.scrollIntoView({behavior:'smooth',block:'center'}); }
+      ok = false;
+    } else el.classList.remove('error');
+  });
+  return ok;
+}
+
+// ── ID ÚNICO ────────────────────────────────────────────
+function genId() {
+  return 'ZSO-' + Date.now().toString(36).toUpperCase();
+}
+
+// ── SUBMIT → GOOGLE SHEETS ──────────────────────────────
+document.getElementById('reportForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!validate()) return;
+
+  if (!SCRIPT_URL) {
+    showToast('⚠️ Primero configura la URL del Apps Script', 4000);
+    document.getElementById('configBanner').style.display = 'block';
+    document.getElementById('scriptUrl').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  const sintomas = [...document.querySelectorAll('input[name="sintoma"]:checked')].map(c=>c.value).join(' | ');
+  const acciones = [...document.querySelectorAll('input[name="accion"]:checked')].map(c=>c.value).join(' | ');
+  const fotos    = document.getElementById('fileInput').files.length;
+
+  const payload = {
+    id:            genId(),
+    fecha:         document.getElementById('fecha').value,
+    hora:          document.getElementById('hora').value,
+    nucleo:        document.getElementById('nucleo').value,
+    productor:     document.getElementById('productor').value,
+    cedula:        document.getElementById('cedula').value,
+    telefono:      document.getElementById('telefono').value,
+    tecnico:       document.getElementById('tecnico').value,
+    lote:          document.getElementById('lote').value,
+    area_ha:       document.getElementById('area').value,
+    material:      document.getElementById('material').value,
+    edad_anios:    document.getElementById('edad').value,
+    gps:           document.getElementById('gps').value,
+    tipo_problema: document.getElementById('tipoProblema').value,
+    sintomas:      sintomas,
+    palmas_eval:   document.getElementById('palmasEval').value,
+    palmas_afect:  document.getElementById('palmasAfect').value,
+    incidencia:    document.getElementById('incidencia').value,
+    severidad:     document.getElementById('severidad').value,
+    acciones:      acciones,
+    recomendaciones: document.getElementById('recomendaciones').value,
+    seguimiento:   document.getElementById('seguimiento').value,
+    num_fotos:     fotos,
+    observaciones: document.getElementById('observaciones').value,
+    timestamp:     new Date().toISOString(),
+  };
+
+  // UI: enviando
+  const btn = document.getElementById('btnSend');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> &nbsp;Enviando a Google Sheets…';
+
+  const ra = document.getElementById('responseArea');
+  const ub = document.createElement('div');
+  ub.className = 'bubble bubble-user';
+  ub.innerHTML = `📤 Enviando reporte <strong>${payload.id}</strong> para <strong>${payload.productor}</strong>…<span class="bubble-time">${getTime()}</span>`;
+  ra.appendChild(ub); ub.scrollIntoView({behavior:'smooth'});
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+
+    // no-cors siempre devuelve opaque → asumimos éxito si no hay error
+    const bb = document.createElement('div');
+    bb.className = 'bubble bubble-bot';
+    bb.innerHTML = `✅ <strong>Reporte guardado en Google Sheets.</strong><br>
+      🆔 ID: ${payload.id}<br>
+      🌴 Núcleo: ${payload.nucleo}<br>
+      📍 Problema: ${payload.tipo_problema}<br>
+      📊 Severidad: ${payload.severidad}/5 · Incidencia: ${payload.incidencia||'N/D'}<br>
+      📸 Fotos registradas: ${fotos}<br>
+      <span class="bubble-time">${getTime()} ✓✓</span>`;
+    ra.appendChild(bb); bb.scrollIntoView({behavior:'smooth'});
+
+    document.getElementById('successSummary').textContent = `ID ${payload.id} · ${payload.nucleo} · ${payload.tipo_problema}`;
+    document.getElementById('successOverlay').classList.add('show');
+
+  } catch(err) {
+    showToast('❌ Error de conexión. Revisa el internet.', 4000);
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✅ &nbsp;Enviar reporte fitosanitario';
+  }
+});
+
+// ── RESET ───────────────────────────────────────────────
+function resetForm() {
+  document.getElementById('reportForm').reset();
+  document.getElementById('fecha').value = today;
+  document.getElementById('hora').value = getTime();
+  document.getElementById('incidencia').value = '';
+  document.getElementById('photoPreview').innerHTML = '';
+  document.querySelectorAll('.sev-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.check-item').forEach(i=>i.classList.remove('selected'));
+  document.getElementById('responseArea').innerHTML = '';
+  document.getElementById('successOverlay').classList.remove('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
